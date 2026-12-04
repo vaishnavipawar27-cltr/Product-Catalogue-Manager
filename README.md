@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-
 # Product Catalogue Manager
 
 **Developed by:** Vaishnavi Ajay Pawar
@@ -97,6 +95,3 @@ SQLite is used to store user and product information.
 ## Developer
 
 Vaishnavi Ajay Pawar
-=======
-# Product-Catalogue-Manager
->>>>>>> 1cc0f043dfa8e69d06219172329135b9990e0f3d
