@@ -1,4 +1,3 @@
-
 # Product Catalogue Manager
 
 **Developed by:** Vaishnavi Ajay Pawar
