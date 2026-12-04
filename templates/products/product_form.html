@@ -1,0 +1,317 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Product Catalogue{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PRODUCT MANAGEMENT</p>
+        <h1>{{ page_title }}</h1>
+        <p class="muted">Enter product information and upload its image.</p>
+    </div>
+
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="form-card content-card">
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          id="productForm">
+
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <!-- Product Name -->
+            <div class="col-md-6">
+                <label class="form-label" for="product_name">
+                    Product Name <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    name="product_name"
+                    id="product_name"
+                    class="form-control"
+                    placeholder="Enter product name"
+                    value="{{ product.product_name|default:'' }}"
+                    required>
+            </div>
+
+            <!-- Category -->
+            <div class="col-md-6">
+                <label class="form-label" for="category">
+                    Category <span class="text-danger">*</span>
+                </label>
+
+                <select name="category"
+                        id="category"
+                        class="form-select"
+                        required>
+
+                    <option value="">Select Category</option>
+
+                    {% for category in categories %}
+                        <option value="{{ category.0 }}"
+                            {% if product.category == category.0 %}selected{% endif %}>
+                            {{ category.1 }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <!-- Price -->
+            <div class="col-md-6">
+                <label class="form-label" for="price">
+                    Price (₹) <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="price"
+                    id="price"
+                    class="form-control"
+                    placeholder="Enter price"
+                    min="0"
+                    step="0.01"
+                    value="{{ product.price|default:'' }}"
+                    required>
+            </div>
+
+            <!-- Availability -->
+            <div class="col-md-6">
+                <label class="form-label" for="availability">
+                    Availability
+                </label>
+
+                <select name="availability"
+                        id="availability"
+                        class="form-select">
+
+                    {% for choice in availability_choices %}
+                        <option value="{{ choice.0 }}"
+                            {% if product.availability == choice.0 %}selected{% elif not product and choice.0 == 'Available' %}selected{% endif %}>
+                            {{ choice.1 }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+                <label class="form-label" for="description">
+                    Product Description
+                </label>
+
+                <textarea
+                    name="description"
+                    id="description"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Enter product description">{{ product.description|default:'' }}</textarea>
+            </div>
+
+            <!-- Google Image Search -->
+            <div class="col-12">
+
+                <div class="image-search-card">
+
+                    <h5>
+                        <i class="bi bi-google"></i>
+                        Find Product Image
+                    </h5>
+
+                    <p class="muted">
+                        Search for your product on Google Images.
+                        Download an image and upload it below.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            id="googleSearchButton">
+
+                        <i class="bi bi-search"></i>
+                        Search Image on Google
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Image Upload -->
+            <div class="col-12">
+
+                <label class="form-label" for="image">
+                    Upload Product Image
+                </label>
+
+                <input
+                    type="file"
+                    name="image"
+                    id="image"
+                    class="form-control"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <small class="text-muted">
+                    Supported formats: JPG, JPEG, PNG and WEBP.
+                </small>
+
+                <!-- Existing Image -->
+                {% if product.image %}
+                    <div class="mt-3">
+                        <p class="form-label">Current Product Image</p>
+
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.product_name }}"
+                            class="form-preview"
+                            id="currentImage">
+                    </div>
+                {% endif %}
+
+                <!-- New Image Preview -->
+                <div class="mt-3" id="previewContainer" style="display:none;">
+
+                    <p class="form-label">Selected Image Preview</p>
+
+                    <img
+                        id="imagePreview"
+                        class="form-preview"
+                        alt="Product image preview">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions mt-4">
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {{ button_text }}
+            </button>
+
+            <a href="{% url 'product_list' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+.image-search-card {
+    background: #f7f9ff;
+    border: 1px solid #e1e8fa;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.image-search-card h5 {
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.image-search-card p {
+    margin-bottom: 15px;
+}
+
+.form-preview {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px;
+}
+</style>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const productName = document.getElementById("product_name");
+    const googleSearchButton = document.getElementById("googleSearchButton");
+
+    const imageInput = document.getElementById("image");
+    const previewContainer = document.getElementById("previewContainer");
+    const imagePreview = document.getElementById("imagePreview");
+
+    // Search product image on Google Images
+    googleSearchButton.addEventListener("click", function () {
+
+        const name = productName.value.trim();
+
+        if (!name) {
+            alert("Please enter the product name first.");
+            productName.focus();
+            return;
+        }
+
+        const searchQuery = encodeURIComponent(name + " product white background");
+
+        const googleUrl = "https://www.google.com/search?tbm=isch&q=" + searchQuery;
+
+        window.open(googleUrl, "_blank", "noopener,noreferrer");
+
+    });
+
+    // Preview selected image
+    imageInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+            previewContainer.style.display = "none";
+            imagePreview.removeAttribute("src");
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, PNG or WEBP image.");
+            this.value = "";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(file);
+
+        imagePreview.src = imageUrl;
+        previewContainer.style.display = "block";
+
+        imagePreview.onload = function () {
+            URL.revokeObjectURL(imageUrl);
+        };
+
+    });
+
+});
+</script>
+{% endblock %}

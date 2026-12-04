@@ -1,0 +1,47 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Product Catalogue{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <div class="auth-logo">P</div>
+            <h2>Welcome Back!</h2>
+            <p>Sign in to access your product dashboard.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username"
+                       class="form-control"
+                       placeholder="Enter username" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" name="password"
+                       class="form-control"
+                       placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Sign In
+            </button>
+        </form>
+
+        <p class="auth-bottom">
+            Don't have an account?
+            <a href="{% url 'signup' %}">Create Account</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Product Catalogue{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <div class="auth-logo">P</div>
+            <h2>Create Your Account</h2>
+            <p>Register to manage your product catalogue.</p>
+        </div>
+
+        {% if errors %}
+            <div class="alert alert-danger">
+                {% for error in errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username"
+                       class="form-control"
+                       value="{{ username|default:'' }}"
+                       placeholder="Enter username"
+                       maxlength="150" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email"
+                       class="form-control"
+                       value="{{ email|default:'' }}"
+                       placeholder="Enter email address">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password"
+                       class="form-control"
+                       placeholder="Create password" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="confirm_password"
+                       class="form-control"
+                       placeholder="Confirm password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-bottom">
+            Already have an account?
+            <a href="{% url 'signin' %}">Sign In</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

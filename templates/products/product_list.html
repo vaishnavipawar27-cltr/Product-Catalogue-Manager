@@ -1,0 +1,293 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Product Catalogue Manager{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Product Dashboard</h1>
+        <p class="muted">
+            Welcome to your product management dashboard.
+            Manage and organize your catalogue easily.
+        </p>
+    </div>
+
+    <a href="{% url 'product_create' %}" class="btn btn-primary px-4 py-2">
+        <i class="bi bi-plus-lg me-2"></i>
+        Add New Product
+    </a>
+</div>
+
+<!-- DASHBOARD STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="stat-icon">
+                    <i class="bi bi-box-seam"></i>
+                </span>
+                <span class="text-muted small">Catalogue</span>
+            </div>
+            <p>Total Products</p>
+            <h2>{{ total_products|default:0 }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </span>
+                <span class="text-success small">In Stock</span>
+            </div>
+            <p>Available Products</p>
+            <h2>{{ available_products|default:0 }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="stat-icon">
+                    <i class="bi bi-x-circle"></i>
+                </span>
+                <span class="text-danger small">Out of Stock</span>
+            </div>
+            <p>Unavailable Products</p>
+            <h2>{{ unavailable_products|default:0 }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="stat-icon">
+                    <i class="bi bi-grid"></i>
+                </span>
+                <span class="text-muted small">Organized</span>
+            </div>
+            <p>Total Categories</p>
+            <h2>{{ total_categories|default:0 }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- PRODUCT TABLE CARD -->
+<div class="content-card">
+
+    <div class="section-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+        <div>
+            <h2>
+                <i class="bi bi-grid-3x3-gap me-2 text-primary"></i>
+                All Products
+            </h2>
+            <p class="muted">
+                View and manage all products in your catalogue.
+            </p>
+        </div>
+
+        <span class="badge text-bg-light border p-2">
+            {{ products|length }} Products
+        </span>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <form method="GET" class="filter-form">
+
+        <div class="input-group flex-grow-1">
+            <span class="input-group-text bg-white">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search by product name..."
+                value="{{ search|default:'' }}"
+            >
+        </div>
+
+        <select name="category" class="form-select">
+            <option value="">All Categories</option>
+
+            {% for value, label in categories %}
+                <option value="{{ value }}"
+                    {% if selected_category == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-funnel me-1"></i>
+            Apply
+        </button>
+
+        <a href="{% url 'product_list' %}" class="btn btn-light border">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>
+            Reset
+        </a>
+
+    </form>
+
+    <!-- PRODUCT TABLE -->
+    <div class="table-responsive">
+
+        <table class="table product-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>PRODUCT</th>
+                    <th>CATEGORY</th>
+                    <th>PRICE</th>
+                    <th>AVAILABILITY</th>
+                    <th class="text-center">ACTIONS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <!-- PRODUCT NAME AND IMAGE -->
+                    <td>
+                        <div class="product-cell">
+
+                            {% if product.image %}
+                                <img
+                                    src="{{ product.image.url }}"
+                                    class="product-thumb"
+                                    alt="{{ product.product_name }}"
+                                >
+                            {% else %}
+                                <div class="product-placeholder">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+                            {% endif %}
+
+                            <div>
+                                <strong>{{ product.product_name }}</strong>
+                                <small>
+                                    {{ product.description|default:"No description available"|truncatechars:45 }}
+                                </small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <!-- CATEGORY -->
+                    <td>
+                        <span class="category-label">
+                            {{ product.category }}
+                        </span>
+                    </td>
+
+                    <!-- PRICE -->
+                    <td>
+                        <strong>₹{{ product.price|floatformat:2 }}</strong>
+                    </td>
+
+                    <!-- AVAILABILITY -->
+                    <td>
+                        {% if product.availability == 'Available' %}
+                            <span class="status-available">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Available
+                            </span>
+                        {% else %}
+                            <span class="status-unavailable">
+                                <i class="bi bi-x-circle-fill me-1"></i>
+                                Unavailable
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ACTION BUTTONS -->
+                    <td>
+                        <div class="action-buttons justify-content-center">
+
+                            <a
+                                href="{% url 'product_detail' product.pk %}"
+                                title="View Product"
+                                aria-label="View Product"
+                            >
+                                <i class="bi bi-eye"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'product_update' product.pk %}"
+                                title="Edit Product"
+                                aria-label="Edit Product"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{% url 'product_delete' product.pk %}"
+                                onsubmit="return confirm('Are you sure you want to delete this product?');"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    title="Delete Product"
+                                    aria-label="Delete Product"
+                                >
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <!-- EMPTY STATE -->
+                <tr>
+                    <td colspan="5" class="empty-state">
+
+                        <i class="bi bi-inbox"></i>
+
+                        <h3>No Products Found</h3>
+
+                        <p>
+                            Your catalogue is currently empty or
+                            no products match your search.
+                        </p>
+
+                        <a href="{% url 'product_create' %}"
+                           class="btn btn-primary mt-2">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Your First Product
+                        </a>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

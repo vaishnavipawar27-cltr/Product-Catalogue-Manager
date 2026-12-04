@@ -1,0 +1,182 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Product Catalogue Manager{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+
+<!-- ================= AUTHENTICATED USER LAYOUT ================= -->
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <!-- Brand -->
+        <a href="{% url 'product_list' %}" class="sidebar-brand">
+            <i class="bi bi-bag-fill"></i>
+            <span>
+                Product<br>
+                Catalogue
+            </span>
+        </a>
+
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar-menu">
+
+            <a href="{% url 'product_list' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+
+                <i class="bi bi-house-door-fill"></i>
+                <span>Dashboard</span>
+
+            </a>
+
+            <a href="{% url 'product_create' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_update' %}active{% endif %}">
+
+                <i class="bi bi-plus-lg"></i>
+                <span>Add Product</span>
+
+            </a>
+
+        </nav>
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+
+            <form method="POST" action="{% url 'signout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="sidebar-link sidebar-logout">
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sign Out</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+
+        <!-- Top Header -->
+        <header class="top-header">
+
+            <div class="header-left">
+                <span class="header-label">
+                    Product Management System
+                </span>
+            </div>
+
+            <div class="header-user">
+                <i class="bi bi-person-circle"></i>
+                <span>{{ user.username }}</span>
+            </div>
+
+        </header>
+
+        <!-- Main Page Content -->
+        <main class="page-content">
+
+{% else %}
+
+<!-- ================= GUEST USER LAYOUT ================= -->
+
+        <main class="auth-wrapper">
+
+{% endif %}
+
+            <!-- Django Messages -->
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show custom-alert"
+                         role="alert">
+
+                        {% if message.tags == 'success' %}
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+
+                        {% elif message.tags == 'error' %}
+
+                            <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+                        {% else %}
+
+                            <i class="bi bi-info-circle-fill me-2"></i>
+
+                        {% endif %}
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+            <!-- Only ONE content block -->
+            {% block content %}{% endblock %}
+
+        </main>
+
+{% if user.is_authenticated %}
+
+        <!-- Footer -->
+        <footer class="site-footer">
+
+            <p>Product Catalogue Manager</p>
+
+            <small>
+                Designed and Developed by Vaishnavi Ajay Pawar
+            </small>
+
+        </footer>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
